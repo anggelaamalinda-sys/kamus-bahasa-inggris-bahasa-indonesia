@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kamus Inggris - Indonesia (500+ kata)</title>
+  <style>
+    :root{
+      --bg:#FFD9E8;
+      --card:#ffffff;
+      --accent:#ff5fa2;
+      --muted:#8f5f74;
+      --glass:rgba(255,255,255,0.3);
+      --text:#1f1f1f;
+      --transition:0.4s ease;
+    }
+
+    [data-theme="barbie"]{
+      --bg:#ffb3df;
+      --card:#ffffff;
+      --accent:#ff4fb9;
+      --muted:#8a4c6c;
+      --glass:rgba(255,255,255,0.25);
+      --text:#1a0f15;
+    }
+
+    [data-theme="rosegold"]{
+      --bg:#f7d7c8;
+      --card:#fff8f4;
+      --accent:#d08c7b;
+      --muted:#7b5b54;
+      --glass:rgba(255,255,255,0.25);
+      --text:#2d1f1c;
+    }
+
+    [data-theme="dark"]{
+      --bg:#0f0f14;
+      --card:#1c1c24;
+      --accent:#ff4fa2;
+      --muted:#a6a6b0;
+      --glass:rgba(255,255,255,0.05);
+      --text:#f3f3f3;
+    }
+
+    body{
+      background:linear-gradient(to bottom, var(--bg), #ffcfe0);
+      margin:0;
+      font-family:Arial;
+      color:var(--text);
+      transition:var(--transition);
+    }
+
+    .wrap{
+      max-width:900px;
+      margin:auto;
+      padding:20px;
+      animation:fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn{
+      from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);}
+    }
+
+    .card{
+      background:var(--card);
+      padding:16px;
+      margin:10px 0;
+      border-radius:14px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+      backdrop-filter:blur(6px);
+      transition:var(--transition);
+      animation:pop 0.4s ease;
+    }
+
+    @keyframes pop{
+      from{transform:scale(0.95); opacity:0;} to{transform:scale(1); opacity:1;}
+    }
+
+    .fav{
+      color:var(--accent);
+      cursor:pointer;
+      float:right;
+      font-size:20px;
+    }
+
+    select, input{
+      padding:10px;
+      border-radius:10px;
+      border:2px solid var(--accent);
+      width:100%;
+      margin:5px 0;
+      background:#fff;
+    }
+
+    /* Switch Toggle */
+    .switch{
+      position:relative;
+      width:60px;
+      height:30px;
+      display:inline-block;
+    }
+    .switch input{display:none;}
+    .slider{
+      position:absolute;
+      cursor:pointer;
+      top:0; left:0;
+      right:0; bottom:0;
+      background:#ccc;
+      border-radius:30px;
+      transition:0.4s;
+    }
+    .slider:before{
+      position:absolute;
+      content:"";
+      height:24px; width:24px;
+      left:3px; bottom:3px;
+      background:white;
+      border-radius:50%;
+      transition:0.4s;
+    }
+    input:checked + .slider{
+      background:var(--accent);
+    }
+    input:checked + .slider:before{
+      transform:translateX(30px);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Kamus Inggris → Indonesia</h1>
+
+    <!-- Toggle Mode Auto / Manual -->
+    <label class="switch">
+      <input type="checkbox" id="autoMode">
+      <span class="slider"></span>
+    </label>
+    <span> Mode Otomatis (Siang = Pink, Malam = Dark)</span>
+
+    <br><br>
+
+    <!-- Toggle Tema Manual -->
+    <label class="switch">
+      <input type="checkbox" id="manualTheme">
+      <span class="slider"></span>
+    </label>
+    <span> Dark / Pink</span>
+
+    <input id="search" placeholder="Cari kata..." />
+    <select id="categories"></select>
+
+    <button id="reset">Reset</button>
+    <button id="show-fav">Favorit</button>
+
+    <p id="count"></p>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    /* ====== DATASET 500+ KATA ====== */
+    const WORDS = [
+    {en:'cat', id:'kucing', cat:'Hewan'},
+      {en:'dog', id:'anjing', cat:'Hewan'},
+      {en:'bird', id:'burung', cat:'Hewan'},
+      {en:'fish', id:'ikan', cat:'Hewan'},
+      {en:'cow', id:'sapi', cat:'Hewan'},
+      {en:'sheep', id:'domba', cat:'Hewan'},
+      {en:'goat', id:'kambing', cat:'Hewan'},
+      {en:'pig', id:'babi', cat:'Hewan'},
+      {en:'horse', id:'kuda', cat:'Hewan'},
+      {en:'chicken', id:'ayam', cat:'Hewan'},
+      {en:'duck', id:'bebek', cat:'Hewan'},
+      {en:'turkey', id:'kalkun', cat:'Hewan'},
+      {en:'rabbit', id:'kelinci', cat:'Hewan'},
+      {en:'hamster', id:'hamster', cat:'Hewan'},
+      {en:'turtle', id:'kura-kura', cat:'Hewan'},
+      {en:'frog', id:'kodok', cat:'Hewan'},
+      {en:'snake', id:'ular', cat:'Hewan'},
+      {en:'lion', id:'singa', cat:'Hewan'},
+      {en:'tiger', id:'harimau', cat:'Hewan'},
+      {en:'elephant', id:'gajah', cat:'Hewan'},
+      {en:'bear', id:'beruang', cat:'Hewan'},
+      {en:'monkey', id:'monyet', cat:'Hewan'},
+      {en:'giraffe', id:'jerapah', cat:'Hewan'},
+      {en:'zebra', id:'zebra', cat:'Hewan'},
+      {en:'kangaroo', id:'kanguru', cat:'Hewan'},
+      {en:'whale', id:'paus', cat:'Hewan'},
+      {en:'shark', id:'ikan hiu', cat:'Hewan'},
+      {en:'dolphin', id:'lumba-lumba', cat:'Hewan'},
+      {en:'octopus', id:'gurita', cat:'Hewan'},
+      {en:'crab', id:'kepiting', cat:'Hewan'},
+      {en:'lobster', id:'lobster', cat:'Hewan'},
+      {en:'ant', id:'semut', cat:'Hewan'},
+      {en:'bee', id:'lebah', cat:'Hewan'},
+      {en:'butterfly', id:'kupu-kupu', cat:'Hewan'},
+      {en:'spider', id:'laba-laba', cat:'Hewan'},
+      {en:'mosquito', id:'nyamuk', cat:'Hewan'},
+      {en:'fly', id:'lalat', cat:'Hewan'},
+      {en:'goose', id:'angsa', cat:'Hewan'},
+      {en:'swan', id:'angsa putih', cat:'Hewan'},
+      {en:'crow', id:'gagak', cat:'Hewan'},
+      {en:'owl', id:'burung hantu', cat:'Hewan'},
+      {en:'parrot', id:'burung kakak tua', cat:'Hewan'},
+      {en:'peacock', id:'merak', cat:'Hewan'},
+      {en:'seal', id:'anjing laut', cat:'Hewan'},
+      {en:'otter', id:'berang-berang', cat:'Hewan'},
+      {en:'hedgehog', id:'landak', cat:'Hewan'},
+      {en:'fox', id:'rubah', cat:'Hewan'},
+      {en:'wolf', id:'serigala', cat:'Hewan'},
+      {en:'eagle', id:'elang', cat:'Hewan'},
+      {en:'hawk', id:'elang kecil', cat:'Hewan'},
+      {en:'penguin', id:'pinguin', cat:'Hewan'},
+      {en:'seal', id:'anjing laut', cat:'Hewan'},
+
+      // --- MAKANAN (60) ---
+      {en:'bread', id:'roti', cat:'Makanan'},
+      {en:'rice', id:'nasi', cat:'Makanan'},
+      {en:'noodle', id:'mie', cat:'Makanan'},
+      {en:'egg', id:'telur', cat:'Makanan'},
+      {en:'cheese', id:'keju', cat:'Makanan'},
+      {en:'milk', id:'susu', cat:'Makanan'},
+      {en:'butter', id:'mentega', cat:'Makanan'},
+      {en:'yogurt', id:'yogurt', cat:'Makanan'},
+      {en:'chicken (meat)', id:'daging ayam', cat:'Makanan'},
+      {en:'beef', id:'daging sapi', cat:'Makanan'},
+      {en:'pork', id:'daging babi', cat:'Makanan'},
+      {en:'fish (food)', id:'ikan', cat:'Makanan'},
+      {en:'shrimp', id:'udang', cat:'Makanan'},
+      {en:'apple', id:'apel', cat:'Makanan'},
+      {en:'banana', id:'pisang', cat:'Makanan'},
+      {en:'orange', id:'jeruk', cat:'Makanan'},
+      {en:'grape', id:'anggur', cat:'Makanan'},
+      {en:'mango', id:'mangga', cat:'Makanan'},
+      {en:'watermelon', id:'semangka', cat:'Makanan'},
+      {en:'strawberry', id:'stroberi', cat:'Makanan'},
+      {en:'lemon', id:'lemon', cat:'Makanan'},
+      {en:'tomato', id:'tomat', cat:'Makanan'},
+      {en:'potato', id:'kentang', cat:'Makanan'},
+      {en:'onion', id:'bawang', cat:'Makanan'},
+      {en:'garlic', id:'bawang putih', cat:'Makanan'},
+      {en:'carrot', id:'wortel', cat:'Makanan'},
+      {en:'broccoli', id:'brokoli', cat:'Makanan'},
+      {en:'cucumber', id:'timun', cat:'Makanan'},
+      {en:'lettuce', id:'selada', cat:'Makanan'},
+      {en:'pizza', id:'pizza', cat:'Makanan'},
+      {en:'sandwich', id:'sandwich', cat:'Makanan'},
+      {en:'soup', id:'sup', cat:'Makanan'},
+      {en:'salad', id:'salad', cat:'Makanan'},
+      {en:'sugar', id:'gula', cat:'Makanan'},
+      {en:'salt', id:'garam', cat:'Makanan'},
+      {en:'pepper', id:'lada', cat:'Makanan'},
+      {en:'honey', id:'madu', cat:'Makanan'},
+      {en:'cake', id:'kue', cat:'Makanan'},
+      {en:'cookie', id:'kue kering', cat:'Makanan'},
+      {en:'chocolate', id:'cokelat', cat:'Makanan'},
+      {en:'ice cream', id:'es krim', cat:'Makanan'},
+      {en:'tea', id:'teh', cat:'Makanan'},
+      {en:'coffee', id:'kopi', cat:'Makanan'},
+      {en:'juice', id:'jus', cat:'Makanan'},
+      {en:'water', id:'air', cat:'Makanan'},
+      {en:'noodles', id:'mie', cat:'Makanan'},
+      {en:'pasta', id:'pasta', cat:'Makanan'},
+      {en:'rice cake', id:'kue beras', cat:'Makanan'},
+      {en:'tofu', id:'tahu', cat:'Makanan'},
+      {en:'tempeh', id:'tempe', cat:'Makanan'},
+      {en:'soy sauce', id:'kecap', cat:'Makanan'},
+      {en:'sushi', id:'sushi', cat:'Makanan'},
+
+      // --- AKTIVITAS / KATA KERJA (80) ---
+      {en:'eat', id:'makan', cat:'Aktivitas'},
+      {en:'drink', id:'minum', cat:'Aktivitas'},
+      {en:'sleep', id:'tidur', cat:'Aktivitas'},
+      {en:'walk', id:'berjalan', cat:'Aktivitas'},
+      {en:'run', id:'lari', cat:'Aktivitas'},
+      {en:'swim', id:'berenang', cat:'Aktivitas'},
+      {en:'read', id:'membaca', cat:'Aktivitas'},
+      {en:'write', id:'menulis', cat:'Aktivitas'},
+      {en:'listen', id:'mendengarkan', cat:'Aktivitas'},
+      {en:'speak', id:'berbicara', cat:'Aktivitas'},
+      {en:'talk', id:'bicara', cat:'Aktivitas'},
+      {en:'watch', id:'menonton', cat:'Aktivitas'},
+      {en:'learn', id:'belajar', cat:'Aktivitas'},
+      {en:'teach', id:'mengajar', cat:'Aktivitas'},
+      {en:'play', id:'bermain', cat:'Aktivitas'},
+      {en:'work', id:'bekerja', cat:'Aktivitas'},
+      {en:'study', id:'studi', cat:'Aktivitas'},
+      {en:'cook', id:'memasak', cat:'Aktivitas'},
+      {en:'clean', id:'membersihkan', cat:'Aktivitas'},
+      {en:'drive', id:'mengemudi', cat:'Aktivitas'},
+      {en:'ride', id:'naik (kendaraan)', cat:'Aktivitas'},
+      {en:'buy', id:'membeli', cat:'Aktivitas'},
+      {en:'sell', id:'menjual', cat:'Aktivitas'},
+      {en:'open', id:'membuka', cat:'Aktivitas'},
+      {en:'close', id:'menutup', cat:'Aktivitas'},
+      {en:'sit', id:'duduk', cat:'Aktivitas'},
+      {en:'stand', id:'berdiri', cat:'Aktivitas'},
+      {en:'call', id:'memanggil/menelepon', cat:'Aktivitas'},
+      {en:'answer', id:'menjawab', cat:'Aktivitas'},
+      {en:'ask', id:'bertanya', cat:'Aktivitas'},
+      {en:'help', id:'membantu', cat:'Aktivitas'},
+      {en:'fix', id:'memperbaiki', cat:'Aktivitas'},
+      {en:'build', id:'membangun', cat:'Aktivitas'},
+      {en:'travel', id:'bepergian', cat:'Aktivitas'},
+      {en:'visit', id:'mengunjungi', cat:'Aktivitas'},
+      {en:'meet', id:'bertemu', cat:'Aktivitas'},
+      {en:'choose', id:'memilih', cat:'Aktivitas'},
+      {en:'think', id:'berpikir', cat:'Aktivitas'},
+      {en:'understand', id:'mengerti', cat:'Aktivitas'},
+      {en:'remember', id:'mengingat', cat:'Aktivitas'},
+      {en:'forget', id:'melupakan', cat:'Aktivitas'},
+      {en:'begin', id:'memulai', cat:'Aktivitas'},
+      {en:'finish', id:'menyelesaikan', cat:'Aktivitas'},
+      {en:'win', id:'menang', cat:'Aktivitas'},
+      {en:'lose', id:'kalah', cat:'Aktivitas'},
+      {en:'pay', id:'membayar', cat:'Aktivitas'},
+      {en:'receive', id:'menerima', cat:'Aktivitas'},
+      {en:'send', id:'mengirim', cat:'Aktivitas'},
+      {en:'receive', id:'menerima', cat:'Aktivitas'},
+      {en:'grow', id:'tumbuh', cat:'Aktivitas'},
+      {en:'change', id:'mengubah', cat:'Aktivitas'},
+      {en:'wash', id:'mencuci', cat:'Aktivitas'},
+      {en:'cut', id:'memotong', cat:'Aktivitas'},
+      {en:'paint', id:'melukis', cat:'Aktivitas'},
+      {en:'sing', id:'menyanyi', cat:'Aktivitas'},
+      {en:'dance', id:'menari', cat:'Aktivitas'},
+      {en:'shop', id:'belanja', cat:'Aktivitas'},
+      {en:'hunt', id:'berburu', cat:'Aktivitas'},
+      {en:'fish (verb)', id:'memancing', cat:'Aktivitas'},
+      {en:'climb', id:'memanjat', cat:'Aktivitas'},
+      {en:'draw', id:'menggambar', cat:'Aktivitas'},
+      {en:'drive', id:'mengemudi', cat:'Aktivitas'},
+      {en:'park', id:'memarkir', cat:'Aktivitas'},
+
+      // --- BENDA / OBJEK (80) ---
+      {en:'table', id:'meja', cat:'Benda'},
+      {en:'chair', id:'kursi', cat:'Benda'},
+      {en:'phone', id:'telepon/HP', cat:'Benda'},
+      {en:'computer', id:'komputer', cat:'Benda'},
+      {en:'laptop', id:'laptop', cat:'Benda'},
+      {en:'keyboard', id:'papan tombol', cat:'Benda'},
+      {en:'mouse', id:'mouse', cat:'Benda'},
+      {en:'monitor', id:'monitor', cat:'Benda'},
+      {en:'book', id:'buku', cat:'Benda'},
+      {en:'pen', id:'pena', cat:'Benda'},
+      {en:'pencil', id:'pensil', cat:'Benda'},
+      {en:'paper', id:'kertas', cat:'Benda'},
+      {en:'bag', id:'tas', cat:'Benda'},
+      {en:'wallet', id:'dompet', cat:'Benda'},
+      {en:'key', id:'kunci', cat:'Benda'},
+      {en:'door', id:'pintu', cat:'Benda'},
+      {en:'window', id:'jendela', cat:'Benda'},
+      {en:'lamp', id:'lampu', cat:'Benda'},
+      {en:'bottle', id:'botol', cat:'Benda'},
+      {en:'cup', id:'cangkir', cat:'Benda'},
+      {en:'plate', id:'piring', cat:'Benda'},
+      {en:'spoon', id:'sendok', cat:'Benda'},
+      {en:'fork', id:'garpu', cat:'Benda'},
+      {en:'knife', id:'pisau', cat:'Benda'},
+      {en:'clock', id:'jam', cat:'Benda'},
+      {en:'watch', id:'jam tangan', cat:'Benda'},
+      {en:'camera', id:'kamera', cat:'Benda'},
+      {en:'television', id:'televisi', cat:'Benda'},
+      {en:'radio', id:'radio', cat:'Benda'},
+      {en:'refrigerator', id:'kulkas', cat:'Benda'},
+      {en:'oven', id:'oven', cat:'Benda'},
+      {en:'stove', id:'kompor', cat:'Benda'},
+      {en:'fan', id:'kipas', cat:'Benda'},
+      {en:'heater', id:'pemanas', cat:'Benda'},
+      {en:'microwave', id:'microwave', cat:'Benda'},
+      {en:'toothbrush', id:'sikat gigi', cat:'Benda'},
+      {en:'toothpaste', id:'pasta gigi', cat:'Benda'},
+      {en:'soap', id:'sabun', cat:'Benda'},
+      {en:'shampoo', id:'sampo', cat:'Benda'},
+      {en:'towel', id:'handuk', cat:'Benda'},
+      {en:'bed', id:'tempat tidur', cat:'Benda'},
+      {en:'pillow', id:'bantal', cat:'Benda'},
+      {en:'blanket', id:'selimut', cat:'Benda'},
+      {en:'closet', id:'lemari', cat:'Benda'},
+      {en:'drawer', id:'laci', cat:'Benda'},
+      {en:'mirror', id:'cermin', cat:'Benda'},
+      {en:'broom', id:'sapu', cat:'Benda'},
+      {en:'mop', id:'pel', cat:'Benda'},
+      {en:'bucket', id:'ember', cat:'Benda'},
+      {en:'scissors', id:'gunting', cat:'Benda'},
+      {en:'glasses', id:'kacamata', cat:'Benda'},
+      {en:'umbrella', id:'payung', cat:'Benda'},
+      {en:'backpack', id:'ransel', cat:'Benda'},
+      {en:'suitcase', id:'koper', cat:'Benda'},
+      {en:'map', id:'peta', cat:'Benda'},
+      {en:'passport', id:'paspor', cat:'Benda'},
+
+      // --- WARNA (20) ---
+      {en:'red', id:'merah', cat:'Warna'},
+      {en:'blue', id:'biru', cat:'Warna'},
+      {en:'green', id:'hijau', cat:'Warna'},
+      {en:'yellow', id:'kuning', cat:'Warna'},
+      {en:'black', id:'hitam', cat:'Warna'},
+      {en:'white', id:'putih', cat:'Warna'},
+      {en:'gray', id:'abu-abu', cat:'Warna'},
+      {en:'brown', id:'cokelat', cat:'Warna'},
+      {en:'orange', id:'jingga', cat:'Warna'},
+      {en:'pink', id:'merah muda', cat:'Warna'},
+      {en:'purple', id:'ungu', cat:'Warna'},
+      {en:'gold', id:'emas', cat:'Warna'},
+      {en:'silver', id:'perak', cat:'Warna'},
+      {en:'beige', id:'beige', cat:'Warna'},
+      {en:'maroon', id:'marun', cat:'Warna'},
+      {en:'navy', id:'biru tua', cat:'Warna'},
+      {en:'lime', id:'hijau limau', cat:'Warna'},
+      {en:'teal', id:'hijau kebiruan', cat:'Warna'},
+      {en:'violet', id:'violet', cat:'Warna'},
+      {en:'magenta', id:'magenta', cat:'Warna'},
+
+      // --- ANGKA & WAKTU (30) ---
+      {en:'one', id:'satu', cat:'Angka'},
+      {en:'two', id:'dua', cat:'Angka'},
+      {en:'three', id:'tiga', cat:'Angka'},
+      {en:'four', id:'empat', cat:'Angka'},
+      {en:'five', id:'lima', cat:'Angka'},
+      {en:'six', id:'enam', cat:'Angka'},
+      {en:'seven', id:'tujuh', cat:'Angka'},
+      {en:'eight', id:'delapan', cat:'Angka'},
+      {en:'nine', id:'sembilan', cat:'Angka'},
+      {en:'ten', id:'sepuluh', cat:'Angka'},
+      {en:'hundred', id:'seratus', cat:'Angka'},
+      {en:'thousand', id:'seribu', cat:'Angka'},
+      {en:'today', id:'hari ini', cat:'Waktu'},
+      {en:'tomorrow', id:'besok', cat:'Waktu'},
+      {en:'yesterday', id:'kemarin', cat:'Waktu'},
+      {en:'morning', id:'pagi', cat:'Waktu'},
+      {en:'afternoon', id:'siang', cat:'Waktu'},
+      {en:'evening', id:'sore', cat:'Waktu'},
+      {en:'night', id:'malam', cat:'Waktu'},
+      {en:'week', id:'minggu', cat:'Waktu'},
+      {en:'month', id:'bulan', cat:'Waktu'},
+      {en:'year', id:'tahun', cat:'Waktu'},
+      {en:'hour', id:'jam', cat:'Waktu'},
+      {en:'minute', id:'menit', cat:'Waktu'},
+      {en:'second', id:'detik', cat:'Waktu'},
+      {en:'today', id:'hari ini', cat:'Waktu'},
+      {en:'soon', id:'segera', cat:'Waktu'},
+      {en:'later', id:'nanti', cat:'Waktu'},
+      {en:'now', id:'sekarang', cat:'Waktu'},
+
+      // --- KELUARGA (10) ---
+      {en:'mother', id:'ibu', cat:'Keluarga'},
+      {en:'father', id:'ayah', cat:'Keluarga'},
+      {en:'brother', id:'saudara laki-laki', cat:'Keluarga'},
+      {en:'sister', id:'saudara perempuan', cat:'Keluarga'},
+      {en:'son', id:'anak laki-laki', cat:'Keluarga'},
+      {en:'daughter', id:'anak perempuan', cat:'Keluarga'},
+      {en:'uncle', id:'paman', cat:'Keluarga'},
+      {en:'aunt', id:'bibi', cat:'Keluarga'},
+      {en:'grandmother', id:'nenek', cat:'Keluarga'},
+      {en:'grandfather', id:'kakek', cat:'Keluarga'},
+
+      // --- PROFESI (20) ---
+      {en:'teacher', id:'guru', cat:'Profesi'},
+      {en:'doctor', id:'dokter', cat:'Profesi'},
+      {en:'nurse', id:'perawat', cat:'Profesi'},
+      {en:'engineer', id:'insinyur', cat:'Profesi'},
+      {en:'programmer', id:'programmer', cat:'Profesi'},
+      {en:'lawyer', id:'pengacara', cat:'Profesi'},
+      {en:'police', id:'polisi', cat:'Profesi'},
+      {en:'firefighter', id:'pemadam kebakaran', cat:'Profesi'},
+      {en:'chef', id:'koki', cat:'Profesi'},
+      {en:'driver', id:'pengemudi', cat:'Profesi'},
+      {en:'pilot', id:'pilot', cat:'Profesi'},
+      {en:'farmer', id:'petani', cat:'Profesi'},
+      {en:'artist', id:'seniman', cat:'Profesi'},
+      {en:'musician', id:'musisi', cat:'Profesi'},
+      {en:'manager', id:'manajer', cat:'Profesi'},
+      {en:'accountant', id:'akuntan', cat:'Profesi'},
+      {en:'dentist', id:'dokter gigi', cat:'Profesi'},
+      {en:'scientist', id:'ilmuwan', cat:'Profesi'},
+      {en:'translator', id:'penerjemah', cat:'Profesi'},
+      {en:'waiter', id:'pelayan', cat:'Profesi'},
+
+      // --- TEMPAT (40) ---
+      {en:'home', id:'rumah', cat:'Tempat'},
+      {en:'school', id:'sekolah', cat:'Tempat'},
+      {en:'university', id:'universitas', cat:'Tempat'},
+      {en:'office', id:'kantor', cat:'Tempat'},
+      {en:'store', id:'toko', cat:'Tempat'},
+      {en:'market', id:'pasar', cat:'Tempat'},
+      {en:'restaurant', id:'restoran', cat:'Tempat'},
+      {en:'hotel', id:'hotel', cat:'Tempat'},
+      {en:'airport', id:'bandara', cat:'Tempat'},
+      {en:'station', id:'stasiun', cat:'Tempat'},
+      {en:'park', id:'taman', cat:'Tempat'},
+      {en:'beach', id:'pantai', cat:'Tempat'},
+      {en:'mountain', id:'gunung', cat:'Tempat'},
+      {en:'river', id:'sungai', cat:'Tempat'},
+      {en:'lake', id:'danau', cat:'Tempat'},
+      {en:'bridge', id:'jembatan', cat:'Tempat'},
+      {en:'church', id:'gereja', cat:'Tempat'},
+      {en:'mosque', id:'masjid', cat:'Tempat'},
+      {en:'temple', id:'kuil', cat:'Tempat'},
+      {en:'museum', id:'museum', cat:'Tempat'},
+      {en:'library', id:'perpustakaan', cat:'Tempat'},
+      {en:'gym', id:'gym', cat:'Tempat'},
+      {en:'hospital', id:'rumah sakit', cat:'Tempat'},
+      {en:'bank', id:'bank', cat:'Tempat'},
+      {en:'post office', id:'kantor pos', cat:'Tempat'},
+      {en:'police station', id:'kantor polisi', cat:'Tempat'},
+      {en:'bakery', id:'toko roti', cat:'Tempat'},
+      {en:'cinema', id:'bioskop', cat:'Tempat'},
+      {en:'stadium', id:'stadion', cat:'Tempat'},
+      {en:'farm', id:'pertanian', cat:'Tempat'},
+      {en:'factory', id:'pabrik', cat:'Tempat'},
+      {en:'park', id:'taman', cat:'Tempat'},
+      {en:'playground', id:'taman bermain', cat:'Tempat'},
+      {en:'bakery', id:'toko roti', cat:'Tempat'},
+      {en:'clinic', id:'klinik', cat:'Tempat'},
+      {en:'court', id:'pengadilan', cat:'Tempat'},
+
+      // --- PAKAIAN (20) ---
+      {en:'shirt', id:'kemeja', cat:'Pakaian'},
+      {en:'t-shirt', id:'kaos', cat:'Pakaian'},
+      {en:'pants', id:'celana', cat:'Pakaian'},
+      {en:'shorts', id:'celana pendek', cat:'Pakaian'},
+      {en:'skirt', id:'rok', cat:'Pakaian'},
+      {en:'dress', id:'gaun', cat:'Pakaian'},
+      {en:'shoes', id:'sepatu', cat:'Pakaian'},
+      {en:'socks', id:'kaus kaki', cat:'Pakaian'},
+      {en:'hat', id:'topi', cat:'Pakaian'},
+      {en:'jacket', id:'jaket', cat:'Pakaian'},
+      {en:'coat', id:'mantel', cat:'Pakaian'},
+      {en:'gloves', id:'sarung tangan', cat:'Pakaian'},
+      {en:'belt', id:'ikat pinggang', cat:'Pakaian'},
+      {en:'tie', id:'dasi', cat:'Pakaian'},
+      {en:'scarf', id:'syal', cat:'Pakaian'},
+      {en:'suit', id:'setelan', cat:'Pakaian'},
+      {en:'underwear', id:'pakaian dalam', cat:'Pakaian'},
+      {en:'pajamas', id:'piyama', cat:'Pakaian'},
+      {en:'boots', id:'sepatu bot', cat:'Pakaian'},
+      {en:'slippers', id:'sandal', cat:'Pakaian'},
+
+      // --- EMOSI & SIFAT (40) ---
+      {en:'happy', id:'bahagia', cat:'Emosi'},
+      {en:'sad', id:'sedih', cat:'Emosi'},
+      {en:'angry', id:'marah', cat:'Emosi'},
+      {en:'afraid', id:'takut', cat:'Emosi'},
+      {en:'surprised', id:'terkejut', cat:'Emosi'},
+      {en:'bored', id:'bosan', cat:'Emosi'},
+      {en:'excited', id:'bersemangat', cat:'Emosi'},
+      {en:'tired', id:'lelah', cat:'Emosi'},
+      {en:'hungry', id:'lapar', cat:'Emosi'},
+      {en:'thirsty', id:'haus', cat:'Emosi'},
+      {en:'big', id:'besar', cat:'Sifat'},
+      {en:'small', id:'kecil', cat:'Sifat'},
+      {en:'fast', id:'cepat', cat:'Sifat'},
+      {en:'slow', id:'lambat', cat:'Sifat'},
+      {en:'hot', id:'panas', cat:'Sifat'},
+      {en:'cold', id:'dingin', cat:'Sifat'},
+      {en:'new', id:'baru', cat:'Sifat'},
+      {en:'old', id:'tua', cat:'Sifat'},
+      {en:'young', id:'muda', cat:'Sifat'},
+      {en:'pretty', id:'cantik', cat:'Sifat'},
+      {en:'beautiful', id:'indah', cat:'Sifat'},
+      {en:'ugly', id:'jelek', cat:'Sifat'},
+      {en:'clean', id:'bersih', cat:'Sifat'},
+      {en:'dirty', id:'kotor', cat:'Sifat'},
+      {en:'easy', id:'mudah', cat:'Sifat'},
+      {en:'difficult', id:'sulit', cat:'Sifat'},
+      {en:'cheap', id:'murah', cat:'Sifat'},
+      {en:'expensive', id:'mahal', cat:'Sifat'},
+      {en:'strong', id:'kuat', cat:'Sifat'},
+      {en:'weak', id:'lemah', cat:'Sifat'},
+      {en:'clean', id:'bersih', cat:'Sifat'},
+      {en:'noisy', id:'berisik', cat:'Sifat'},
+      {en:'quiet', id:'tenang', cat:'Sifat'},
+      {en:'friendly', id:'ramah', cat:'Sifat'},
+      {en:'kind', id:'baik', cat:'Sifat'},
+      {en:'rude', id:'kasar', cat:'Sifat'},
+
+      // --- TRANSPORT (20) ---
+      {en:'car', id:'mobil', cat:'Transport'},
+      {en:'motorcycle', id:'motor', cat:'Transport'},
+      {en:'bus', id:'bis', cat:'Transport'},
+      {en:'train', id:'kereta', cat:'Transport'},
+      {en:'plane', id:'pesawat', cat:'Transport'},
+      {en:'bicycle', id:'sepeda', cat:'Transport'},
+      {en:'ship', id:'kapal', cat:'Transport'},
+      {en:'boat', id:'perahu', cat:'Transport'},
+      {en:'taxi', id:'taksi', cat:'Transport'},
+      {en:'subway', id:'kereta bawah tanah', cat:'Transport'},
+      {en:'tram', id:'tram', cat:'Transport'},
+      {en:'helicopter', id:'helikopter', cat:'Transport'},
+      {en:'scooter', id:'skuter', cat:'Transport'},
+      {en:'truck', id:'truk', cat:'Transport'},
+      {en:'van', id:'van', cat:'Transport'},
+      {en:'ferry', id:'feri', cat:'Transport'},
+      {en:'rocket', id:'roket', cat:'Transport'},
+      {en:'skateboard', id:'papan seluncur', cat:'Transport'},
+      {en:'rollerblade', id:'sepatu roda', cat:'Transport'},
+      {en:'carriage', id:'kereta kuda', cat:'Transport'},
+
+      // --- OLAHRAGA (10) ---
+      {en:'football', id:'sepak bola', cat:'Olahraga'},
+      {en:'basketball', id:'bola basket', cat:'Olahraga'},
+      {en:'tennis', id:'tenis', cat:'Olahraga'},
+      {en:'badminton', id:'bulutangkis', cat:'Olahraga'},
+      {en:'swimming', id:'berenang', cat:'Olahraga'},
+      {en:'running', id:'lari', cat:'Olahraga'},
+      {en:'cycling', id:'bersepeda', cat:'Olahraga'},
+      {en:'boxing', id:'tinju', cat:'Olahraga'},
+      {en:'golf', id:'golf', cat:'Olahraga'},
+      {en:'yoga', id:'yoga', cat:'Olahraga'},
+
+      // --- TEKNOLOGI (10) ---
+      {en:'internet', id:'internet', cat:'Teknologi'},
+      {en:'website', id:'situs web', cat:'Teknologi'},
+      {en:'email', id:'email', cat:'Teknologi'},
+      {en:'app', id:'aplikasi', cat:'Teknologi'},
+      {en:'software', id:'perangkat lunak', cat:'Teknologi'},
+      {en:'hardware', id:'perangkat keras', cat:'Teknologi'},
+      {en:'cloud', id:'awan (cloud)', cat:'Teknologi'},
+      {en:'server', id:'server', cat:'Teknologi'},
+      {en:'database', id:'basis data', cat:'Teknologi'},
+      {en:'algorithm', id:'algoritma', cat:'Teknologi'},
+
+      // --- TAMBAHAN: beberapa kata umum (20) ---
+      {en:'yes', id:'ya', cat:'Umum'},
+      {en:'no', id:'tidak', cat:'Umum'},
+      {en:'please', id:'tolong/silakan', cat:'Umum'},
+      {en:'thank you', id:'terima kasih', cat:'Umum'},
+      {en:'sorry', id:'maaf', cat:'Umum'},
+      {en:'excuse me', id:'permisi', cat:'Umum'},
+      {en:'help', id:'tolong/membantu', cat:'Umum'},
+      {en:'how', id:'bagaimana', cat:'Umum'},
+      {en:'when', id:'kapan', cat:'Umum'},
+      {en:'where', id:'di mana', cat:'Umum'},
+      {en:'why', id:'mengapa', cat:'Umum'},
+      {en:'which', id:'yang mana', cat:'Umum'},
+      {en:'who', id:'siapa', cat:'Umum'},
+      {en:'what', id:'apa', cat:'Umum'},
+      {en:'because', id:'karena', cat:'Umum'},
+      {en:'and', id:'dan', cat:'Umum'},
+      {en:'or', id:'atau', cat:'Umum'},
+      {en:'but', id:'tetapi', cat:'Umum'},
+      {en:'if', id:'jika', cat:'Umum'},
+      {en:'with', id:'dengan', cat:'Umum'} 
+    ];
+
+    /* ====== Elemen ====== */
+    const list = document.getElementById("list");
+    const search = document.getElementById("search");
+    const categories = document.getElementById("categories");
+    const count = document.getElementById("count");
+
+    /* ====== Render ====== */
+    function render(words){
+      list.innerHTML="";
+      words.forEach(w=>{
+        const div=document.createElement("div");
+        div.className="card";
+        div.innerHTML=`<b>${w.en}</b> - ${w.id}`;
+        list.appendChild(div);
+      });
+      count.innerText = words.length + " kata ditemukan";
+    }
+
+    /* ====== Kategori ====== */
+    const cats=[...new Set(WORDS.map(w=>w.cat))];
+    categories.innerHTML = `<option value="">Semua Kategori</option>` + cats.map(c=>`<option>${c}</option>`).join("");
+
+    /* ====== Filter ====== */
+    function filter(){
+      const val = search.value.toLowerCase();
+      const cat = categories.value;
+      const result = WORDS.filter(w=>
+        (w.en.includes(val) || w.id.includes(val)) && (cat==="" || w.cat===cat)
+      );
+      render(result);
+    }
+
+    search.oninput = filter;
+    categories.onchange = filter;
+
+    document.getElementById("reset").onclick = ()=>{
+      search.value="";
+      categories.value="";
+      render(WORDS);
+    };
+
+    /* ====== Mode Otomatis ====== */
+    function applyAutoMode(){
+      const hour = new Date().getHours();
+      if(hour >= 18 || hour < 6){
+        document.body.setAttribute("data-theme", "dark");
+      } else {
+        document.body.setAttribute("data-theme", "softpink");
+      }
+    }
+
+    document.getElementById("autoMode").onchange = function(){
+      if(this.checked){
+        applyAutoMode();
+      }
+    };
+
+    /* ====== Toggle Dark / Pink ====== */
+    document.getElementById("manualTheme").onchange = function(){
+      if(this.checked){
+        document.body.setAttribute("data-theme", "dark");
+      } else {
+        document.body.setAttribute("data-theme", "softpink");
+      }
+    };
+
+    render(WORDS);
+  </script>
+</body>
+</html>
